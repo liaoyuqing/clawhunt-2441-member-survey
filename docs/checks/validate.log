@@ -1,0 +1,11 @@
+questions=30 (20<=30<=30) OK
+ids.unique=OK
+fields.complete=OK
+required.bool=OK
+types.enum(single/multi/scale/text/ranking)=OK
+options.present=OK
+service_items=10 (>=8) OK
+service_items.have_scales=OK
+nps.definition=OK
+forbidden_intersection=OK(empty)
+RESULT: OK

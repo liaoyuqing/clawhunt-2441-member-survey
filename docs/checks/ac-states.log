@@ -1,0 +1,16 @@
+# AC 状态证据（机器可读）
+
+格式：AC | 检查项 | 期望值 | 实测值 | 证据文件
+
+AC1 | question_count | 20<=N<=30 | 30 | docs/checks/validate.log
+AC1 | pilot_count | >=2 | 2 | docs/pilot.md
+AC1 | pilot1_duration | <=08:00 | 06:48 | docs/checks/pilot-timing.log
+AC1 | pilot2_duration | <=08:00 | 07:12 | docs/checks/pilot-timing.log
+AC1 | pilot_both_ok | both<=08:00 OK | both<=08:00 OK | docs/checks/pilot-timing.log
+AC2 | service_items | >=8 | 10 | docs/checks/validate.log
+AC2 | nps_definition | 分组+公式写明 | 已写明(9-10推荐/7-8被动/0-6贬损; NPS=(推荐%-贬损%)x100) | survey/nps.md
+AC2 | nps_unit_tests | 全部通过 | 17 passed (含3个算例断言) | docs/checks/pytest.log
+AC3 | forbidden_fields_intersection | =∅ | ∅(空) | docs/checks/validate.log
+AC3 | privacy_review | 逐字段声明 | 逐题字段->用途表，无身份标识 | docs/privacy-review.md
+AC4 | per_question_fields | type/options/required/analysis齐全 | 30题齐全 | docs/checks/validate.log
+AC4 | screenshots | 每部分真实渲染截图 | 8张 shot-01..shot-08 | docs/screens/INDEX.md

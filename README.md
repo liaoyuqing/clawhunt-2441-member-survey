@@ -1,0 +1,94 @@
+# clawhunt-2441-member-survey
+
+【S1-INT-008】会员空间平台 · 会员问卷：满意度、NPS 与资源对接诉求（匿名）。
+
+本仓库交付一套可导入问卷平台、可脚本校验的会员问卷：30 题、覆盖 7 个部分、填写时长 ≤ 8 分钟，含满意度量表（10 个服务项）、NPS 分组与计算公式、资源对接诉求、活动与数字化触点、续约意向与开放题，并保证不采集企业名称、姓名与任何联系方式。
+
+## 目录结构
+
+```
+survey/
+  schema.json          机器可读问卷定义（id/题型/选项/必填/跳转/分析方式/字段/所属维度）——唯一事实源
+  questionnaire.md     人读版问卷（逐题标注题型、选项、是否必填、跳转逻辑、分析方式）
+  nps.md               NPS 分组规则、计算公式与算例
+  item_bank.json       通用结构化题库（可编程导入）
+  item_bank_wjx.txt    问卷星/腾讯问卷 文本批量导入样式
+docs/
+  analysis-plan.md     分析计划
+  pilot.md             2 名虚构试填者的试填计时记录（含每题耗时）
+  privacy-review.md    隐私评审：逐字段证明不采集企业名/姓名/联系方式
+  screens/             本地渲染预览截图 shot-01..shot-08 + INDEX.md + preview.html
+tools/
+  validate_survey.py   校验器（题量 20-30、题号唯一、必填布尔、题型枚举、≥8 服务项、禁采字段为空）
+  nps_calc.py          NPS 计算实现（classify + nps + CLI）
+  timing_check.py      从 pilot.md 解析计时并校验 ≤ 8 分钟
+  render_preview.py    从 schema.json 渲染预览页
+  shoot_preview.py     Playwright(Edge) 真实渲染截图
+tests/
+  test_nps_calc.py     NPS 单元测试（含 nps.md 三个算例的断言）
+  test_validate_survey.py 校验器正向 + 反向对照测试
+```
+
+## 环境与依赖
+
+- Python 3.11+（实测 3.11.9）。
+- 运行测试：`pytest`（实测 8.3.4）。
+- 重新生成预览截图（可选）：`playwright` + 本机 Microsoft Edge。
+- 问卷本身为纯文档/JSON，无后端、无数据库、无第三方 SDK，无数据出境。
+
+安装：
+
+```bash
+python -m pip install pytest
+```
+
+## 运行与测试
+
+```bash
+# 1) 校验问卷定义
+python tools/validate_survey.py
+
+# 2) 运行全部单元测试
+python -m pytest -q
+
+# 3) 计算 NPS（示例：45 推荐/30 被动/25 贬损 -> 20）
+python tools/nps_calc.py 10 10 9 8 8 7 6 5 3 0
+
+# 4) 校验试填计时（均 ≤ 8 分钟）
+python tools/timing_check.py
+
+# 5) 重新生成预览页与截图（需要 playwright + Edge）
+python tools/render_preview.py
+python tools/shoot_preview.py
+```
+
+预期结果：
+- `validate_survey.py` 打印 `questions=30 (20<=30<=30) OK` 等各检查行，末行 `RESULT: OK`，退出码 0。
+- `pytest -q` 全部用例通过。
+- `timing_check.py` 打印 `pilot1=06:48 pilot2=07:12 both<=08:00 OK`。
+- 真实运行日志见 `docs/checks/`。
+
+## 测试结果（真实运行）
+
+- 单元测试：见 `docs/checks/pytest.log`（全部通过）。
+- 校验器：见 `docs/checks/validate.log`（`RESULT: OK`）。
+- NPS 计算：见 `docs/checks/nps-calc.log`。
+- 试填计时：见 `docs/checks/pilot-timing.log`（`both<=08:00 OK`）。
+
+## 接入问卷平台
+
+- 腾讯问卷 / 问卷星：可参照 `survey/item_bank_wjx.txt` 的「题型 + 题干 + 选项」结构逐题录入，或使用其批量导入文本功能；`survey/item_bank.json` 提供结构化字段，便于脚本转换。
+- 题目源以 `survey/schema.json` 为准；`questionnaire.md` 与 `item_bank*` 均由同一 schema 派生。
+- 本仓库不含问卷平台账号，预览截图为本地同源静态渲染（字段与 schema 完全一致），已在 `docs/screens/INDEX.md` 注明，未谎称为第三方平台截图。
+
+## 数据与保密
+
+- 只使用虚构测试数据，不含任何真实个人信息或企业信息。
+- 交付物不出现客户名称与本单信息。
+- 问卷不采集企业名称、姓名与任何联系方式（详见 `docs/privacy-review.md`）。
+
+## 已知边界
+
+- 「可导入问卷星的题目文件」为文本批量导入样式（`item_bank_wjx.txt`）与通用结构化题库（`item_bank.json`），不同平台导入格式略有差异，实际导入时可能需按平台微调；schema 为权威源。
+- 预览截图为本地渲染，非真实第三方平台后台截图（已在截图索引中如实标注）。
+- 试填者为虚构角色，计时数据用于验证时长可控，非真实用户样本。
