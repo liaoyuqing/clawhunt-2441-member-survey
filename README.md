@@ -12,12 +12,13 @@ survey/
   questionnaire.md     人读版问卷（逐题标注题型、选项、是否必填、跳转逻辑、分析方式）
   nps.md               NPS 分组规则、计算公式与算例
   item_bank.json       通用结构化题库（可编程导入）
-  item_bank_wjx.txt    问卷星/腾讯问卷 文本批量导入样式
+  item_bank_wjx.txt    问卷星「从文本创建问卷」可直接粘贴的纯文本（由 render_wjx_text.py 从 schema 生成）
 docs/
   analysis-plan.md     分析计划
   pilot.md             试填计时记录（由原始时间戳日志现算生成，含每题耗时）
   pilot-form.html      可真实作答的试填表单页（由 schema 渲染，供 pilot_run.py 驱动）
   privacy-review.md    隐私评审：逐字段证明不采集企业名/姓名/联系方式
+  platform-import-guide.md 问卷星/腾讯问卷导入说明：入口、字段映射、导入后必查三处
   screens/             本地渲染预览截图 shot-01..shot-08 + INDEX.md + preview.html
 tools/
   validate_survey.py   校验器（题量 20-30、题号唯一、必填布尔、题型枚举、≥8 服务项、禁采字段为空）
@@ -28,10 +29,12 @@ tools/
   build_pilot_md.py    由原始日志现算并生成 docs/pilot.md
   render_preview.py    从 schema.json 渲染预览页
   shoot_preview.py     Playwright(Edge) 真实渲染截图
+  render_wjx_text.py   由 schema 生成问卷星文本导入文件（--check 比对是否漂移）
 tests/
   test_nps_calc.py     NPS 单元测试（含 nps.md 三个算例的断言）
   test_validate_survey.py 校验器正向 + 反向对照测试
   test_timing_check.py  计时解析器测试（确认只认时间戳、不认写死的时长）
+  test_render_wjx_text.py 校验 item_bank_wjx.txt 与 schema 不漂移
 ```
 
 ## 环境与依赖
@@ -82,9 +85,11 @@ python tools/shoot_preview.py
 
 ## 接入问卷平台
 
-- 腾讯问卷 / 问卷星：可参照 `survey/item_bank_wjx.txt` 的「题型 + 题干 + 选项」结构逐题录入，或使用其批量导入文本功能；`survey/item_bank.json` 提供结构化字段，便于脚本转换。
-- 题目源以 `survey/schema.json` 为准；`questionnaire.md` 与 `item_bank*` 均由同一 schema 派生。
-- 本仓库不含问卷平台账号，预览截图为本地同源静态渲染（字段与 schema 完全一致），已在 `docs/screens/INDEX.md` 注明，未谎称为第三方平台截图。
+- 完整导入说明见 `docs/platform-import-guide.md`：两个文件各自导入到哪个入口、字段映射表（题型/选项/必填/跳转）、导入后必查的三处（题库结构 30 题、Q17→Q18 跳转、25 题必答 / 5 题选答）。
+- 问卷星：登录后在「创建问卷」选择「导入文本」，粘贴 `survey/item_bank_wjx.txt` 全文即可。
+- 腾讯问卷：无文本批量入口，按 `survey/schema.json` 逐题录入；`survey/item_bank.json` 提供结构化字段便于脚本转换。
+- 题目源以 `survey/schema.json` 为准；`questionnaire.md`、`item_bank*` 均由同一 schema 派生，`item_bank_wjx.txt` 改 schema 后需重新运行 `python tools/render_wjx_text.py`。
+- 本仓库不含问卷平台账号，预览截图为本地同源渲染（字段与 schema 完全一致），未标注成平台截图；平台内界面按 `docs/platform-import-guide.md` 第 2 节可复现，如买方提供账号可在 1 个工作日内补交平台后台截图。
 
 ## 数据与保密
 
@@ -94,6 +99,6 @@ python tools/shoot_preview.py
 
 ## 已知边界
 
-- 「可导入问卷星的题目文件」为文本批量导入样式（`item_bank_wjx.txt`）与通用结构化题库（`item_bank.json`），不同平台导入格式略有差异，实际导入时可能需按平台微调；schema 为权威源。
-- 预览截图为本地渲染，非真实第三方平台后台截图（已在截图索引中如实标注）。
-- 试填者为虚构角色，计时数据用于验证时长可控，非真实用户样本。
+- 「可导入问卷星的题目文件」为 `item_bank_wjx.txt`（按问卷星官方文本导入格式生成）与通用结构化题库 `item_bank.json`；不同平台导入格式略有差异，实际导入时可能需按平台微调，schema 为权威源。
+- 预览截图为本机同源渲染，非平台后台截图；本单位未持有问卷星/腾讯问卷账号，平台内界面需按 `docs/platform-import-guide.md` 复现，未以任何形式伪造平台界面。
+- 试填者为交付执行者本人（开发者自测，非真实客户），由 `tools/pilot_run.py` 驱动浏览器逐题作答并记录机器时间戳；时长反映脚本设定的阅读停顿节奏，不等同于真实客户填写分布。
