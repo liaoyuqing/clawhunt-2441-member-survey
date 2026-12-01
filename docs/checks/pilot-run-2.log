@@ -1,0 +1,33 @@
+2026-12-01T19:05:21.649+08:00	RUN	start	rel=0s	run=2	seed=20261202	script=tools/pilot_run.py	url=docs/pilot-form.html	driver=playwright/msedge	profile=Q17=yes
+2026-12-01T19:05:31.556+08:00	Q01	answered	rel=9.907s	kind=single	option=professional
+2026-12-01T19:05:38.677+08:00	Q02	answered	rel=17.028s	kind=single	option=21-50
+2026-12-01T19:05:50.242+08:00	Q03	answered	rel=28.593s	kind=single	option=1-2
+2026-12-01T19:06:00.033+08:00	Q04	answered	rel=38.384s	kind=single	option=1-5
+2026-12-01T19:06:06.307+08:00	Q05	answered	rel=44.658s	kind=scale	option=5
+2026-12-01T19:06:11.502+08:00	Q06	answered	rel=49.853s	kind=scale	option=3
+2026-12-01T19:06:19.154+08:00	Q07	answered	rel=57.505s	kind=scale	option=2
+2026-12-01T19:06:24.535+08:00	Q08	answered	rel=62.886s	kind=scale	option=1
+2026-12-01T19:06:32.314+08:00	Q09	answered	rel=70.665s	kind=scale	option=3
+2026-12-01T19:06:40.014+08:00	Q10	answered	rel=78.365s	kind=scale	option=3
+2026-12-01T19:06:47.037+08:00	Q11	answered	rel=85.388s	kind=scale	option=2
+2026-12-01T19:06:53.849+08:00	Q12	answered	rel=92.200s	kind=scale	option=5
+2026-12-01T19:07:00.047+08:00	Q13	answered	rel=98.398s	kind=scale	option=1
+2026-12-01T19:07:06.610+08:00	Q14	answered	rel=104.961s	kind=scale	option=5
+2026-12-01T19:07:15.039+08:00	Q15	answered	rel=113.390s	kind=scale	option=6
+2026-12-01T19:07:26.963+08:00	Q16	answered	rel=125.314s	kind=multi	option=supplier,investment
+2026-12-01T19:07:37.934+08:00	Q17	answered	rel=136.285s	kind=single	option=yes
+2026-12-01T19:07:47.328+08:00	Q18	answered	rel=145.679s	kind=single	option=helpful
+2026-12-01T19:07:56.564+08:00	Q19	answered	rel=154.915s	kind=single	option=1-2
+2026-12-01T19:08:11.298+08:00	Q20	answered	rel=169.649s	kind=multi	option=roadshow
+2026-12-01T19:08:22.387+08:00	Q21	answered	rel=180.738s	kind=multi	option=weekend,weekday_eve
+2026-12-01T19:08:36.257+08:00	Q22	answered	rel=194.608s	kind=multi	option=case,policy_brief
+2026-12-01T19:08:44.125+08:00	Q23	answered	rel=202.476s	kind=single	option=unknown
+2026-12-01T19:08:58.327+08:00	Q24	answered	rel=216.678s	kind=multi	option=repair,visitor
+2026-12-01T19:09:09.294+08:00	Q25	answered	rel=227.645s	kind=multi	option=event_sign,booking
+2026-12-01T19:09:16.878+08:00	Q26	answered	rel=235.229s	kind=single	option=definitely
+2026-12-01T19:09:29.183+08:00	Q27	answered	rel=247.534s	kind=multi	option=facility
+2026-12-01T19:10:12.529+08:00	Q28	answered	rel=290.880s	kind=text	chars=36
+2026-12-01T19:10:58.342+08:00	Q29	answered	rel=336.693s	kind=text	chars=36
+2026-12-01T19:11:10.068+08:00	Q30	answered	rel=348.419s	kind=single	option=no
+2026-12-01T19:11:12.684+08:00	SUBMIT	clicked	rel=351.035s	submitted_at=2026-12-01T11:11:12.456Z	answered=30
+2026-12-01T19:11:12.684+08:00	END	finished	rel=351.035s	answered=30

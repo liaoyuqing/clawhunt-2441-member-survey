@@ -3,14 +3,16 @@
 格式：AC | 检查项 | 期望值 | 实测值 | 证据文件
 
 AC1 | question_count | 20<=N<=30 | 30 | docs/checks/validate.log
-AC1 | pilot_count | >=2 | 2 | docs/pilot.md
-AC1 | pilot1_duration | <=08:00 | 06:48 | docs/checks/pilot-timing.log
-AC1 | pilot2_duration | <=08:00 | 07:12 | docs/checks/pilot-timing.log
-AC1 | pilot_both_ok | both<=08:00 OK | both<=08:00 OK | docs/checks/pilot-timing.log
+AC1 | pilot_runs | >=2 次真实试填 | 2 次（脚本驱动，逐题机器时间戳） | docs/checks/pilot-run-1.log, docs/checks/pilot-run-2.log
+AC1 | pilot1_total | <08:00 | 05:55 (355.445s) | docs/checks/pilot-timing.log
+AC1 | pilot2_total | <08:00 | 05:51 (351.035s) | docs/checks/pilot-timing.log
+AC1 | pilot_both_ok | both<08:00 OK | both<08:00 OK | docs/checks/pilot-timing.log
+AC1 | pilot_total_source | 由日志首末行相减 | 是（脚本内无时长常量） | tools/timing_check.py, tests/test_timing_check.py
+AC1 | pilot_branch_coverage | 覆盖跳转分支 | run1 跳过 Q18 / run2 作答 Q18 | docs/checks/pilot-run-2.log
 AC2 | service_items | >=8 | 10 | docs/checks/validate.log
 AC2 | nps_definition | 分组+公式写明 | 已写明(9-10推荐/7-8被动/0-6贬损; NPS=(推荐%-贬损%)x100) | survey/nps.md
-AC2 | nps_unit_tests | 全部通过 | 17 passed (含3个算例断言) | docs/checks/pytest.log
+AC2 | nps_unit_tests | 全部通过 | 21 passed (含3个算例断言) | docs/checks/pytest.log
 AC3 | forbidden_fields_intersection | =∅ | ∅(空) | docs/checks/validate.log
 AC3 | privacy_review | 逐字段声明 | 逐题字段->用途表，无身份标识 | docs/privacy-review.md
 AC4 | per_question_fields | type/options/required/analysis齐全 | 30题齐全 | docs/checks/validate.log
-AC4 | screenshots | 每部分真实渲染截图 | 8张 shot-01..shot-08 | docs/screens/INDEX.md
+AC4 | screenshots_local | 本地渲染截图 | 8张 shot-01..shot-08 | docs/screens/INDEX.md

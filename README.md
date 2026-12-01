@@ -15,18 +15,23 @@ survey/
   item_bank_wjx.txt    问卷星/腾讯问卷 文本批量导入样式
 docs/
   analysis-plan.md     分析计划
-  pilot.md             2 名虚构试填者的试填计时记录（含每题耗时）
+  pilot.md             试填计时记录（由原始时间戳日志现算生成，含每题耗时）
+  pilot-form.html      可真实作答的试填表单页（由 schema 渲染，供 pilot_run.py 驱动）
   privacy-review.md    隐私评审：逐字段证明不采集企业名/姓名/联系方式
   screens/             本地渲染预览截图 shot-01..shot-08 + INDEX.md + preview.html
 tools/
   validate_survey.py   校验器（题量 20-30、题号唯一、必填布尔、题型枚举、≥8 服务项、禁采字段为空）
   nps_calc.py          NPS 计算实现（classify + nps + CLI）
-  timing_check.py      从 pilot.md 解析计时并校验 ≤ 8 分钟
+  timing_check.py      解析 docs/checks/pilot-run-*.log 现算总时长与逐题耗时，断言 < 8 分钟
+  pilot_run.py         用 Playwright 驱动浏览器逐题真实作答，逐行写机器时间戳
+  pilot_config.py      试填节奏与两次试填画像的唯一定义处
+  build_pilot_md.py    由原始日志现算并生成 docs/pilot.md
   render_preview.py    从 schema.json 渲染预览页
   shoot_preview.py     Playwright(Edge) 真实渲染截图
 tests/
   test_nps_calc.py     NPS 单元测试（含 nps.md 三个算例的断言）
   test_validate_survey.py 校验器正向 + 反向对照测试
+  test_timing_check.py  计时解析器测试（确认只认时间戳、不认写死的时长）
 ```
 
 ## 环境与依赖
@@ -54,7 +59,7 @@ python -m pytest -q
 # 3) 计算 NPS（示例：45 推荐/30 被动/25 贬损 -> 20）
 python tools/nps_calc.py 10 10 9 8 8 7 6 5 3 0
 
-# 4) 校验试填计时（均 ≤ 8 分钟）
+# 4) 校验试填计时（解析原始时间戳日志现算，均 < 8 分钟）
 python tools/timing_check.py
 
 # 5) 重新生成预览页与截图（需要 playwright + Edge）
@@ -65,7 +70,7 @@ python tools/shoot_preview.py
 预期结果：
 - `validate_survey.py` 打印 `questions=30 (20<=30<=30) OK` 等各检查行，末行 `RESULT: OK`，退出码 0。
 - `pytest -q` 全部用例通过。
-- `timing_check.py` 打印 `pilot1=06:48 pilot2=07:12 both<=08:00 OK`。
+- `timing_check.py` 打印 `pilot1=05:55 pilot2=05:51 both<08:00 OK`。
 - 真实运行日志见 `docs/checks/`。
 
 ## 测试结果（真实运行）
@@ -73,7 +78,7 @@ python tools/shoot_preview.py
 - 单元测试：见 `docs/checks/pytest.log`（全部通过）。
 - 校验器：见 `docs/checks/validate.log`（`RESULT: OK`）。
 - NPS 计算：见 `docs/checks/nps-calc.log`。
-- 试填计时：见 `docs/checks/pilot-timing.log`（`both<=08:00 OK`）。
+- 试填计时：见 `docs/checks/pilot-timing.log`（`both<08:00 OK`）。
 
 ## 接入问卷平台
 

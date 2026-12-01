@@ -8,3 +8,15 @@ __pycache__/
 /REQUIREMENT.md
 /session-id.txt
 /HANDOVER.md
+/HANDOVER-rework-1.md
+/rework-1.txt
+/REVIEW.md
+/solution_text.md
+/_msg_body.json
+/_msg_resp.json
+/_submit_body.json
+/_submit_resp.json
+/_precheck*.json
+
+# 匿名校验时解包的仓库副本，不属于交付物
+/verify_anon/
