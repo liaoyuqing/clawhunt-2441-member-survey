@@ -71,7 +71,7 @@ def render_question(q):
             parts.append(f'<div class="pill" data-qid="{qid}" data-opt="{esc(o["value"])}">{txt}</div>')
         parts.append('</div>')
     elif q["type"] == "text":
-        parts.append(f'<textarea data-qid="{qid}" rows="3" placeholder=""></textarea>')
+        parts.append(f'<textarea data-qid="{qid}" rows="3"></textarea>')
     else:
         cls = "mark sq" if q["type"] == "multi" else "mark"
         parts.append('<div class="opts">')
