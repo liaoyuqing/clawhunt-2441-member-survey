@@ -126,7 +126,7 @@
 
     if (q.type === "text") {
       var ta = document.createElement("textarea");
-      ta.placeholder = "选填，可留空";
+      ta.setAttribute("data-hint", "选填，可留空");
       ta.addEventListener("input", function () { setAnswer(q, ta.value, null); });
       box.appendChild(ta);
     } else {
