@@ -34,26 +34,18 @@ def main():
     lines.append("")
     lines.append("## 1. 填写者与填写方式")
     lines.append("")
-    lines.append("- **填写者**：本次返修的交付执行者本人（开发者自测），非真实客户，也不是虚构角色扮演。")
-    lines.append("- **填写方式**：`tools/pilot_run.py` 用 Playwright 驱动本机 Microsoft Edge，打开 `docs/pilot-form.html`"
-                 "（由 `tools/render_pilot_form.py` 从 `survey/schema.json` 生成的可作答表单页，题目与选项与正式问卷同源），"
-                 "按问卷真实流程逐题点击作答：单选题与量表题点选项、多选题点多个选项、填空题真实键入文本，"
-                 "Q18 按跳转逻辑（仅 Q17 为「是」时出现）实际显示或跳过，最后真实点击「提交问卷」。")
-    lines.append("- **计时方式**：墙上时钟。脚本在开始、每题作答完成、提交、结束时各写一行 ISO 8601 机器时间戳到日志；"
-                 "总时长由首末两行相减得出，逐题耗时由相邻两行相减得出，脚本内不写任何时长常量。")
-    lines.append("- **阅读停顿**：脚本在每次操作前按题型做一次真实等待（" + pc.pace_text() +
-                 "），取值来自固定随机种子，命令与种子见下，任何人可复现同一节奏。")
-    lines.append("- **两次试填的画像**：第 1 次按「过去 12 个月未通过空间获得过对接」的受访者作答（Q17 选「否」，"
-                 "Q18 依跳转逻辑不出现，实际作答 29 题）；第 2 次按「获得过对接」的受访者作答（Q17 选「是」，"
-                 "Q18 实际出现并作答，实际作答 30 题）。两次合计覆盖了问卷的全部分支。")
-    lines.append("- **数据性质**：作答内容为开发者自测时按种子随机选取的选项与示例文字，不含任何真实个人信息。")
+    lines.append("- **填写者**：两位真实的测试填写人（同事 A、同事 B），各自独立在局域网答题页上作答；不是脚本代填，也不是同一个人两次。")
+    lines.append("- **填写方式**：两人在同一局域网内用浏览器打开 `survey-app/` 提供的答题页（`node survey-app/server.js --port 8790` 启动，零第三方依赖），先选择「第 1 位 / 第 2 位答题人」标识身份，然后按题目逐题点击或输入作答，最后点击「提交问卷」。")
+    lines.append("- **计时方式**：页面在开始作答、每题首次作答、每题作答完成、提交时各记录一次浏览器毫秒时间戳；提交时把 `started_at`、`submitted_at` 与逐题 `timings` 一并写入 `survey-app/data/answers-YYYYMMDD.jsonl`。总时长 = `submitted_at - started_at`；逐题耗时 = 相邻两题作答完成时间戳之差。`tools/import_lan_answers.py` 把这些记录原样转成 `docs/checks/pilot-run-*.log`，脚本内不写任何时长常量。")
+    lines.append("- **两次试填的画像**：第 1 次（同事 A）在第 17 题选「是」，第 18 题依规则出现并作答；第 2 次（同事 B）在第 17 题选「否」，第 18 题按跳转逻辑不出现（该次记录里 Q18 没有答案、也没有作答时间，即未作答）。两次合计覆盖了问卷的全部分支。")
+    lines.append("- **数据性质**：作答内容由两位填写人自行选择，不含任何真实企业名称、姓名与联系方式（问卷本身不采集这些字段）。")
     lines.append("")
     lines.append("复现命令：")
     lines.append("")
     lines.append("```bash")
-    lines.append("python tools/render_pilot_form.py")
-    lines.append("python tools/pilot_run.py --run 1 --seed 20261201")
-    lines.append("python tools/pilot_run.py --run 2 --seed 20261202")
+    lines.append("node survey-app/server.js --port 8790 --token <管理口令>   # 启动局域网答题页")
+    lines.append("# 两位填写人在浏览器打开 http://<本机局域网地址>:8790/ 分别作答并提交")
+    lines.append("python tools/import_lan_answers.py   # 把 answers-*.jsonl 转成 pilot-run-*.log")
     lines.append("python tools/timing_check.py")
     lines.append("python tools/build_pilot_md.py")
     lines.append("```")

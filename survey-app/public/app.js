@@ -75,6 +75,11 @@
         box.classList.add("picked");
       }
     }
+    // 跳转题一致性：Q17 改为「否/不确定」时，清掉 Q18 的答案与计时，避免被跳过的题仍进入提交数据
+    if (q.order === 17 && value !== "yes") {
+      var q18 = schema.questions.find(function (x) { return x.order === 18; });
+      if (q18) { delete answers[q18.id]; delete timings[q18.id]; }
+    }
     refreshProgress();
     if (q.order === 17) renderJumped();
     try { localStorage.setItem("survey_answers_v1", JSON.stringify({ answers: answers, timings: timings })); } catch (e) {}

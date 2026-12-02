@@ -4,12 +4,19 @@
 
 ## 0. 关于截图的说明
 
-`docs/screens/shot-01.png` 至 `shot-08.png` 是**本机同源渲染截图**：由 `tools/render_preview.py` 从 `survey/schema.json` 生成
-`docs/screens/preview.html`，再由 `tools/shoot_preview.py` 用本机浏览器真实渲染后逐部分截取，用于逐题校验题型、选项、必填与跳转关系。
+`docs/screens/wjx/` 下的 5 张截图是**在问卷星平台内实际完成文本导入后的真实截屏**，拍摄时间 2026-12-02 15:31–15:33：
 
-**平台后台的导入结果截图由买方/评审在问卷星完成导入后补录**（见第 2 节导入步骤与本仓库 `survey/item_bank_wjx.txt`）：
-本单位不持有问卷星账号，未代持账号操作；同一份题目已在本仓库内提供可在局域网直接作答的页面（`survey-app/`），
-用于真人试填计时，启动方式见 `survey-app/README.md`，作答记录含逐题用时与提交时间，导出为 `data/answers-<日期>.jsonl` 与 `/api/export.csv`。
+| 文件 | 内容 |
+| --- | --- |
+| `wjx-01-import-text-recognized-q1-q2.png` | 「复制 word 文本」导入页，左侧粘贴 `item_bank_wjx.txt` 全文，右侧实时识别出第 1–2 题；选项以 `A.` `B.` 字母点号前缀列出，「信息技术 / 互联网」未被拆行 |
+| `wjx-02-import-text-scale-questions.png` | 同一导入页下半部分，第 8–11 题量表题识别为带 A–E 五档选项的单选题 |
+| `wjx-03-import-success.png` | 点击导入后平台弹出「生成成功！」提示 |
+| `wjx-04-editor-preview-cover.png` | 进入问卷编辑页，标题「会员空间满意度、NPS 与资源对接诉求调研（匿名）」与封面说明、第 1 题 |
+| `wjx-05-editor-preview-q1-q2.png` | 编辑页继续下翻，第 1–2 题选项完整、顺序与 schema 一致 |
+
+`docs/screens/shot-01.png` 至 `shot-08.png` 是本机同源渲染截图（由 `tools/render_preview.py` + `tools/shoot_preview.py` 从 `survey/schema.json` 生成），用于逐题校验题型、选项、必填与跳转关系；两者互补，平台截图证明「可导入」，本机截图证明「逐题细节正确」。
+
+另外，仓库内 `survey-app/` 是一个零第三方依赖的局域网答题页，用于**真人试填计时**：启动方式见 `survey-app/README.md`，作答记录含逐题用时与提交时间，落 `survey-app/data/answers-<日期>.jsonl`，可用 `/api/export.csv` 导出。两位同事的真实试填记录见 `docs/pilot.md` 与 `docs/checks/pilot-run-1.log` / `pilot-run-2.log`。
 
 ## 1. 两个文件分别导入到哪个入口
 

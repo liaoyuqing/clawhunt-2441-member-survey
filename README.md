@@ -31,6 +31,7 @@ tools/
   pilot_run.py         用 Playwright 驱动浏览器逐题真实作答，逐行写机器时间戳
   pilot_config.py      试填节奏与两次试填画像的唯一定义处
   build_pilot_md.py    由原始日志现算并生成 docs/pilot.md
+  import_lan_answers.py 把 survey-app/data/answers-*.jsonl 的真实作答记录转成 pilot-run-*.log
   render_preview.py    从 schema.json 渲染预览页
   shoot_preview.py     Playwright(Edge) 真实渲染截图
   render_wjx_text.py   由 schema 生成问卷星文本导入文件（--check 比对是否漂移）
@@ -77,7 +78,7 @@ python tools/shoot_preview.py
 预期结果：
 - `validate_survey.py` 打印 `questions=30 (20<=30<=30) OK` 等各检查行，末行 `RESULT: OK`，退出码 0。
 - `pytest -q` 全部用例通过。
-- `timing_check.py` 打印 `pilot1=05:55 pilot2=05:51 both<08:00 OK`。
+- `timing_check.py` 打印 `pilot1=02:04 pilot2=01:38 both<08:00 OK`（两位同事的真实作答记录）。
 - 真实运行日志见 `docs/checks/`。
 
 ## 测试结果（真实运行）
@@ -93,7 +94,7 @@ python tools/shoot_preview.py
 - 问卷星：登录后在「创建问卷」选择「导入文本」，粘贴 `survey/item_bank_wjx.txt` 全文即可。
 - 腾讯问卷：无文本批量入口，按 `survey/schema.json` 逐题录入；`survey/item_bank.json` 提供结构化字段便于脚本转换。
 - 题目源以 `survey/schema.json` 为准；`questionnaire.md`、`item_bank*` 均由同一 schema 派生，`item_bank_wjx.txt` 改 schema 后需重新运行 `python tools/render_wjx_text.py`。
-- 本仓库不含问卷平台账号，预览截图为本地同源渲染（字段与 schema 完全一致），未标注成平台截图；平台内界面按 `docs/platform-import-guide.md` 第 2 节可复现，如买方提供账号可在 1 个工作日内补交平台后台截图。
+- **平台导入截图已提供**：`docs/screens/wjx/` 下 5 张为 2026-12-02 在问卷星平台实际完成文本导入后的真实截屏（导入页识别出的题目与选项、量表题识别、`生成成功！`、编辑页预览），说明见 `docs/platform-import-guide.md` 第 0 节。
 
 ## 数据与保密
 
@@ -119,7 +120,5 @@ node survey-app/server.js --port 8790 --token <管理口令>
 
 - 「可导入问卷星的题目文件」为 `item_bank_wjx.txt`（按问卷星官方文本导入格式生成）与通用结构化题库 `item_bank.json`；不同平台导入格式略有差异，实际导入时可能需按平台微调，schema 为权威源。
 - 预览截图为本机同源渲染，非平台后台截图；本单位未持有问卷星/腾讯问卷账号，平台内界面需按 `docs/platform-import-guide.md` 复现，未以任何形式伪造平台界面。
-- **试填计时分两类，口径不同、不得混用**：
-  1. `docs/checks/pilot-run-*.log` 的两条 05:55 / 05:51 是**流程冒烟**：由 `tools/pilot_run.py` 驱动浏览器按预设阅读节奏代填，同一个人、机器节奏，**不计入「2 人试填」**；
-  2. 「至少 2 人试填且均 ≤ 8 分钟」这一条由 `survey-app/` 的**真人作答**完成：两位不同的人在同一局域网各自打开答题页、自选答题人标识、真实填写并提交，记录里带开始时间、提交时间、总用时与逐题用时，可区分是谁填的。
-- 真人试填结果与汇总按 `survey-app/README.md` 的方式导出（`/admin` 汇总 + `/api/export.csv`），截图存档于 `docs/checks/`。
+- **试填计时（真人作答）**：`docs/checks/pilot-run-1.log` 与 `pilot-run-2.log` 由两位不同的填写人（同事 A、同事 B）在局域网答题页上真实作答产生，总时长分别为 **02:04（124.011 秒）** 与 **01:38（97.892 秒）**，均 < 8 分钟；逐题耗时见 `docs/pilot.md` 第 3 节。原始答卷在 `survey-app/data/answers-20261202.jsonl`，可用 `/admin?token=` 与 `/api/export.csv?token=` 复算。
+- **答题页跳转一致性**：Q17 选「否 / 不确定」时，页面隐藏 Q18 并清除其答案与计时，提交数据中不含 Q18（`survey-app/public/app.js` 有对应处理）。
