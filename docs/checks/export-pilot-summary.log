@@ -1,0 +1,6 @@
+$ python tools/export_pilot_answers.py
+taker=pilot-1 total=124.011s (02:04) answered=28 skip_jump=none skip_optional=Q28,Q29 missing_required=none <=480s=yes
+taker=pilot-2 total=97.892s (01:38) answered=27 skip_jump=Q18 skip_optional=Q28,Q29 missing_required=none <=480s=yes
+wrote docs/pilot/export.csv (1910 bytes)
+wrote docs/pilot/admin-summary.md (2089 bytes)
+admin-summary: ALL <= 08:00 OK

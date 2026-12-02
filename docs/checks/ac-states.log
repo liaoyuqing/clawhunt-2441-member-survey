@@ -3,19 +3,24 @@
 格式：AC | 检查项 | 期望值 | 实测值 | 证据文件
 
 AC1 | question_count | 20<=N<=30 | 30 | docs/checks/validate.log
-AC1 | pilot_runs | >=2 次真实试填 | 2 次（脚本驱动，逐题机器时间戳） | docs/checks/pilot-run-1.log, docs/checks/pilot-run-2.log
-AC1 | pilot1_total | <08:00 | 05:55 (355.445s) | docs/checks/pilot-timing.log
-AC1 | pilot2_total | <08:00 | 05:51 (351.035s) | docs/checks/pilot-timing.log
+AC1 | pilot_runs | >=2 次真实试填 | 2 次（两位不同填写人，局域网答题页真实提交） | docs/checks/pilot-run-1.log, docs/checks/pilot-run-2.log, docs/pilot/answers-20261202.jsonl
+AC1 | pilot_two_person_distinct | 两人可区分 | taker_id=pilot-1/同事A 与 pilot-2/同事B，两次提交间隔约 23 分钟、作答内容不同 | docs/pilot/answers-20261202.jsonl, docs/pilot/admin-summary.md
+AC1 | pilot1_total | <08:00 | 02:04 (124.011s) | docs/checks/pilot-timing.log
+AC1 | pilot2_total | <08:00 | 01:38 (97.892s) | docs/checks/pilot-timing.log
 AC1 | pilot_both_ok | both<08:00 OK | both<08:00 OK | docs/checks/pilot-timing.log
-AC1 | pilot_total_source | 由日志首末行相减 | 是（脚本内无时长常量） | tools/timing_check.py, tests/test_timing_check.py
-AC1 | pilot_branch_coverage | 覆盖跳转分支 | run1 跳过 Q18 / run2 作答 Q18 | docs/checks/pilot-run-2.log
+AC1 | pilot_export_csv | 每人每题答案与逐题耗时 | export.csv 两行、每人一行，含逐题秒数列 | docs/pilot/export.csv, docs/checks/export-pilot-summary.log
+AC1 | pilot_admin_summary | 每人总时长/作答题数/跳过题/是否<=480s | 两人均 <=480s，missing_required 为空 | docs/pilot/admin-summary.md, docs/checks/export-pilot-summary.log
+AC1 | pilot_total_source | 由时间戳现算、脚本内无时长常量 | 是（started_at/submitted_at/answered_ms 相减） | tools/timing_check.py, tools/export_pilot_answers.py, tests/test_export_pilot_answers.py
+AC1 | pilot_branch_coverage | 覆盖跳转分支 | 第1次 Q17=是 -> Q18 作答；第2次 Q17=否 -> Q18 跳过 | docs/checks/pilot-run-2.log, docs/pilot/admin-summary.md
 AC2 | service_items | >=8 | 10 | docs/checks/validate.log
 AC2 | nps_definition | 分组+公式写明 | 已写明(9-10推荐/7-8被动/0-6贬损; NPS=(推荐%-贬损%)x100) | survey/nps.md
-AC2 | nps_unit_tests | 全部通过 | 26 passed (含3个算例断言) | docs/checks/pytest.log
+AC2 | nps_unit_tests | 全部通过 | 38 passed (含 NPS 三个算例断言) | docs/checks/pytest.log
 AC3 | forbidden_fields_intersection | =空集 | 空集 | docs/checks/validate.log
 AC3 | privacy_review | 逐字段声明 | 逐题字段->用途表，无身份标识 | docs/privacy-review.md
 AC4 | per_question_fields | type/options/required/analysis齐全 | 30题齐全 | docs/checks/validate.log
-AC4 | screenshots_local | 本机同源渲染截图 | 8张 shot-01..shot-08 | docs/screens/INDEX.md
-AC4 | screenshot_nature_disclosed | 明确标注为本机渲染、非平台后台截图 | 已标注（INDEX.md 与正文均写明） | docs/screens/INDEX.md
+AC4 | screenshots_platform | 问卷平台预览截图 | 问卷星平台内真实截屏 5 张 wjx-01..wjx-05（2026-12-02 完成文本导入后） | docs/screens/INDEX.md, docs/screens/wjx/
+AC4 | screenshots_local | 本机同源渲染截图 | 8 张 shot-01..shot-08 | docs/screens/INDEX.md
+AC4 | screenshot_nature_disclosed | 两类截图分别标注、不混用 | 平台截图标注为平台内真实截屏，渲染图标注为本机渲染，覆盖范围如实写明 | docs/screens/INDEX.md
+AC4 | screenshot_jump_coverage | 跳转覆盖范围如实说明 | 平台截图未含 Q17->Q18 画面，已如实写明；跳转分支由真人试填覆盖 | docs/screens/INDEX.md, docs/pilot.md
 AC4 | platform_import_path | 平台导入可复现 | 入口+字段映射+导入后必查三处已写明 | docs/platform-import-guide.md
 AC4 | wjx_text_no_drift | item_bank_wjx.txt 与 schema 一致 | WJX_TEXT: OK | docs/checks/wjx-text-check.log

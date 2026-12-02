@@ -20,10 +20,12 @@ survey-app/
 docs/
   analysis-plan.md     分析计划
   pilot.md             试填计时记录（由原始时间戳日志现算生成，含每题耗时）
+  pilot/               真人试填证据：脱敏答卷 answers-20261202.jsonl、进度事件 events-20261202.jsonl、
+                      导出明细 export.csv 与汇总 admin-summary.md（由 export_pilot_answers.py 现算生成）
   pilot-form.html      可真实作答的试填表单页（由 schema 渲染，供 pilot_run.py 驱动）
   privacy-review.md    隐私评审：逐字段证明不采集企业名/姓名/联系方式
   platform-import-guide.md 问卷星/腾讯问卷导入说明：入口、字段映射、导入后必查三处
-  screens/             本地渲染预览截图 shot-01..shot-08 + INDEX.md + preview.html
+  screens/             预览截图：本机渲染 shot-01..shot-08 + 平台内真实截屏 wjx/ 五张 + INDEX.md + preview.html
 tools/
   validate_survey.py   校验器（题量 20-30、题号唯一、必填布尔、题型枚举、≥8 服务项、禁采字段为空）
   nps_calc.py          NPS 计算实现（classify + nps + CLI）
@@ -32,6 +34,7 @@ tools/
   pilot_config.py      试填节奏与两次试填画像的唯一定义处
   build_pilot_md.py    由原始日志现算并生成 docs/pilot.md
   import_lan_answers.py 把 survey-app/data/answers-*.jsonl 的真实作答记录转成 pilot-run-*.log
+  export_pilot_answers.py 从 docs/pilot/ 的脱敏答卷现算生成 export.csv 与 admin-summary.md
   render_preview.py    从 schema.json 渲染预览页
   shoot_preview.py     Playwright(Edge) 真实渲染截图
   render_wjx_text.py   由 schema 生成问卷星文本导入文件（--check 比对是否漂移）
@@ -39,6 +42,7 @@ tests/
   test_nps_calc.py     NPS 单元测试（含 nps.md 三个算例的断言）
   test_validate_survey.py 校验器正向 + 反向对照测试
   test_timing_check.py  计时解析器测试（确认只认时间戳、不认写死的时长）
+  test_export_pilot_answers.py 导出脚本测试（时长只由时间戳现算、跳转跳过与必答缺失的判定）
   test_render_wjx_text.py 校验 item_bank_wjx.txt 与 schema 不漂移
 ```
 
@@ -70,7 +74,10 @@ python tools/nps_calc.py 10 10 9 8 8 7 6 5 3 0
 # 4) 校验试填计时（解析原始时间戳日志现算，均 < 8 分钟）
 python tools/timing_check.py
 
-# 5) 重新生成预览页与截图（需要 playwright + Edge）
+# 5) 从脱敏答卷现算导出明细与汇总（export.csv / admin-summary.md）
+python tools/export_pilot_answers.py
+
+# 6) 重新生成预览页与截图（需要 playwright + Edge）
 python tools/render_preview.py
 python tools/shoot_preview.py
 ```
@@ -119,6 +126,6 @@ node survey-app/server.js --port 8790 --token <管理口令>
 ## 已知边界
 
 - 「可导入问卷星的题目文件」为 `item_bank_wjx.txt`（按问卷星官方文本导入格式生成）与通用结构化题库 `item_bank.json`；不同平台导入格式略有差异，实际导入时可能需按平台微调，schema 为权威源。
-- 预览截图为本机同源渲染，非平台后台截图；本单位未持有问卷星/腾讯问卷账号，平台内界面需按 `docs/platform-import-guide.md` 复现，未以任何形式伪造平台界面。
-- **试填计时（真人作答）**：`docs/checks/pilot-run-1.log` 与 `pilot-run-2.log` 由两位不同的填写人（同事 A、同事 B）在局域网答题页上真实作答产生，总时长分别为 **02:04（124.011 秒）** 与 **01:38（97.892 秒）**，均 < 8 分钟；逐题耗时见 `docs/pilot.md` 第 3 节。原始答卷在 `survey-app/data/answers-20261202.jsonl`，可用 `/admin?token=` 与 `/api/export.csv?token=` 复算。
+- **平台截图与渲染截图是两种来源，已分别标注**：`docs/screens/wjx/` 五张为 2026-12-02 在问卷星平台内真实完成文本导入后截取的界面（普通账号，路径为「创建问卷 → 导入文本」）；`docs/screens/shot-01..08` 为本机同源渲染截图，仅用于逐题校验题型/选项/必填/跳转。平台截图的覆盖范围（未包含 Q17→Q18 跳转画面）在 `docs/screens/INDEX.md` 与 `docs/platform-import-guide.md` 第 0 节如实写明。
+- **试填计时（真人作答）**：`docs/checks/pilot-run-1.log` 与 `pilot-run-2.log` 由两位不同的填写人（同事 A、同事 B）在局域网答题页上真实作答产生，总时长分别为 **02:04（124.011 秒）** 与 **01:38（97.892 秒）**，均 < 8 分钟；逐题耗时见 `docs/pilot.md` 第 3 节。原始答卷在 `survey-app/data/answers-20261202.jsonl`（运行期数据，按 `.gitignore` 不入库）；随仓库提交的脱敏副本与现算导出见 `docs/pilot/answers-20261202.jsonl`、`docs/pilot/export.csv`、`docs/pilot/admin-summary.md`，可用 `/admin?token=` 与 `/api/export.csv?token=` 复算。
 - **答题页跳转一致性**：Q17 选「否 / 不确定」时，页面隐藏 Q18 并清除其答案与计时，提交数据中不含 Q18（`survey-app/public/app.js` 有对应处理）。
