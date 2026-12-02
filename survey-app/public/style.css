@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f9;color:#1f2430;font:15px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:28px 16px 80px}
+.hd h1{font-size:22px;margin:0 0 6px}
+.intro{color:#5a6372;margin:0 0 12px}
+.bar{height:6px;background:#e3e8ef;border-radius:3px;overflow:hidden}
+#barfill{height:100%;width:0;background:#2f6fed;transition:width .2s}
+.meta{color:#7b8494;font-size:13px;margin:8px 0 0}
+.card{background:#fff;border-radius:12px;padding:20px 22px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,60,.08)}
+.q{background:#fff;border-radius:12px;padding:18px 22px;margin-top:14px;box-shadow:0 1px 3px rgba(20,30,60,.08)}
+.q h3{font-size:16px;margin:0 0 4px;font-weight:600}
+.q .sec{display:inline-block;font-size:12px;color:#2f6fed;background:#eaf1ff;border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.q .req{color:#d9480f;font-size:12px;margin-left:6px}
+.opts{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid #e3e8ef;border-radius:8px;cursor:pointer}
+.opt:hover{border-color:#9fbcf7;background:#f8fbff}
+.opt input{margin-top:5px}
+.opt.picked{border-color:#2f6fed;background:#f2f7ff}
+.scale{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.scale .opt{flex:0 0 auto;min-width:56px;justify-content:center}
+textarea{width:100%;min-height:90px;border:1px solid #e3e8ef;border-radius:8px;padding:10px;font:inherit;margin-top:10px}
+.field{display:block;margin:10px 0}
+.field span{display:block;font-size:13px;color:#5a6372}
+.field select,.field input{width:100%;padding:8px;border:1px solid #e3e8ef;border-radius:8px;font:inherit}
+.primary{background:#2f6fed;color:#fff;border:0;border-radius:8px;padding:10px 22px;font:inherit;cursor:pointer}
+.primary:disabled{background:#9bb4e8;cursor:not-allowed}
+.actions{margin-top:18px;display:flex;gap:12px;align-items:center}
+.err{color:#d9480f}
+.jump{font-size:13px;color:#7b8494;margin-top:6px}
+.hide{display:none}

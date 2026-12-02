@@ -12,7 +12,11 @@ survey/
   questionnaire.md     人读版问卷（逐题标注题型、选项、是否必填、跳转逻辑、分析方式）
   nps.md               NPS 分组规则、计算公式与算例
   item_bank.json       通用结构化题库（可编程导入）
-  item_bank_wjx.txt    问卷星「从文本创建问卷」可直接粘贴的纯文本（由 render_wjx_text.py 从 schema 生成）
+  item_bank_wjx.txt    问卷星「从文本创建问卷」可直接粘贴的纯文本：题干「1、」+ 题型标记，选项「A.」字母前缀（由 render_wjx_text.py 从 schema 生成）
+survey-app/
+  server.js            局域网答题服务（零依赖，题目读 survey/schema.json，答卷与逐题用时落 data/*.jsonl）
+  public/              答题页 index.html / app.js / style.css
+  README.md            启动方式、记录字段与统计口径
 docs/
   analysis-plan.md     分析计划
   pilot.md             试填计时记录（由原始时间戳日志现算生成，含每题耗时）
@@ -97,8 +101,25 @@ python tools/shoot_preview.py
 - 交付物不出现客户名称与本单信息。
 - 问卷不采集企业名称、姓名与任何联系方式（详见 `docs/privacy-review.md`）。
 
+## 局域网答题（真人试填）
+
+`survey-app/` 是可在一台机器上启动、局域网内多人依次作答的答题页，题目直接读 `survey/schema.json`，与交付题库同源：
+
+```
+node survey-app/server.js --port 8790 --token <管理口令>
+```
+
+启动后终端打印局域网地址（形如 `http://192.168.x.x:8790/`）；答题人在页首选择自己是第几位答题人，做完全卷点提交。
+记录内容包括：答题人标识与备注、开始时间、提交时间、总用时（浏览器端墙钟时间，不是脚本设定的停顿节奏）、逐题答案、
+以及每题首次出现 / 首次作答 / 作答完成的毫秒时间戳；跳转规则在页面里实际生效（Q17 答「否 / 不确定」时 Q18 隐藏并留空）。
+
+汇总与导出（需管理口令）：`/admin?token=<口令>` 即时显示答卷份数、按答题人分布、平均用时、各题选项频数、NPS；
+`/api/export.csv?token=<口令>` 导出 CSV。原始记录在 `survey-app/data/answers-<日期>.jsonl`，进度事件在 `data/events.jsonl`。
 ## 已知边界
 
 - 「可导入问卷星的题目文件」为 `item_bank_wjx.txt`（按问卷星官方文本导入格式生成）与通用结构化题库 `item_bank.json`；不同平台导入格式略有差异，实际导入时可能需按平台微调，schema 为权威源。
 - 预览截图为本机同源渲染，非平台后台截图；本单位未持有问卷星/腾讯问卷账号，平台内界面需按 `docs/platform-import-guide.md` 复现，未以任何形式伪造平台界面。
-- 试填者为交付执行者本人（开发者自测，非真实客户），由 `tools/pilot_run.py` 驱动浏览器逐题作答并记录机器时间戳；时长反映脚本设定的阅读停顿节奏，不等同于真实客户填写分布。
+- **试填计时分两类，口径不同、不得混用**：
+  1. `docs/checks/pilot-run-*.log` 的两条 05:55 / 05:51 是**流程冒烟**：由 `tools/pilot_run.py` 驱动浏览器按预设阅读节奏代填，同一个人、机器节奏，**不计入「2 人试填」**；
+  2. 「至少 2 人试填且均 ≤ 8 分钟」这一条由 `survey-app/` 的**真人作答**完成：两位不同的人在同一局域网各自打开答题页、自选答题人标识、真实填写并提交，记录里带开始时间、提交时间、总用时与逐题用时，可区分是谁填的。
+- 真人试填结果与汇总按 `survey-app/README.md` 的方式导出（`/admin` 汇总 + `/api/export.csv`），截图存档于 `docs/checks/`。

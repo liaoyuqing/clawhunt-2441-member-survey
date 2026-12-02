@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会员空间满意度调研</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <h1 id="title">加载中…</h1>
+    <p id="intro" class="intro"></p>
+    <div class="bar"><div id="barfill"></div></div>
+    <p class="meta"><span id="progress">0 / 0</span> · 用时 <span id="clock">00:00</span></p>
+  </header>
+
+  <section id="gate" class="card">
+    <h2>开始前请确认身份</h2>
+    <p>本问卷匿名，不收集企业名称、姓名与联系方式。请选择你是第几位答题人，便于区分试填记录。</p>
+    <label class="field"><span>答题人</span>
+      <select id="taker">
+        <option value="pilot-1">第 1 位答题人</option>
+        <option value="pilot-2">第 2 位答题人</option>
+        <option value="pilot-3">第 3 位答题人</option>
+        <option value="pilot-4">第 4 位答题人</option>
+        <option value="guest">其他</option>
+      </select>
+    </label>
+    <label class="field"><span>备注（选填，如「同事 A」）</span><input id="taker-note" maxlength="40" placeholder=""></label>
+    <button id="start" class="primary">开始答题</button>
+  </section>
+
+  <form id="form" hidden></form>
+  <div class="actions" id="actions" hidden>
+    <button id="submit" class="primary">提交问卷</button>
+    <span id="err" class="err"></span>
+  </div>
+
+  <section id="done" class="card" hidden>
+    <h2>已提交，感谢参与</h2>
+    <p>答案已记录。<span id="done-meta"></span></p>
+  </section>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
