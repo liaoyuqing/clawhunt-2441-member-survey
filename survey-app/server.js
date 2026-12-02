@@ -167,7 +167,7 @@ function serveStatic(res, rel) {
 const TAKERS = new Set(["pilot-1", "pilot-2", "pilot-3", "pilot-4", "guest"]);
 
 function handle(req, res) {
-  const url = new URL(req.url, "http://" + (req.headers.host || "127.0.0.1:8790"));
+  const url = new URL(req.url, "http://" + (req.headers.host || "0.0.0.0:" + PORT));
   const p = url.pathname;
   const method = req.method;
 
